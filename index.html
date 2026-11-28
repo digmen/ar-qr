@@ -7,44 +7,42 @@
 <script src="https://cdn.jsdelivr.net/npm/aframe@1.5.0/dist/aframe-v1.5.0.min.js"></script>
 <script src="https://cdn.jsdelivr.net/npm/mind-ar@1.2.5/dist/mindar-image-aframe.prod.js"></script>
 <script src="./fx.js"></script>
-<script src="./fireworks.js"></script>
-<script src="./disco.js"></script>
+<script src="./audio.js"></script>
+<script src="./paper.js"></script>
+<script src="./show.js"></script>
 <style>
   html,body{margin:0;height:100%;overflow:hidden;font-family:-apple-system,system-ui,sans-serif}
-  #hint{position:fixed;left:0;right:0;bottom:96px;text-align:center;color:#fff;font-size:17px;
-        text-shadow:0 1px 4px #000;z-index:10;pointer-events:none;transition:opacity .3s}
-  #modes{position:fixed;left:0;right:0;bottom:28px;display:flex;justify-content:center;gap:10px;z-index:11}
-  #modes button{font:600 16px -apple-system,system-ui,sans-serif;padding:12px 20px;border-radius:24px;border:0;
-        background:rgba(0,0,0,.45);color:#fff;backdrop-filter:blur(8px);-webkit-backdrop-filter:blur(8px)}
-  #modes button.on{background:#fff;color:#000}
+  /* «вечер» и цветные вспышки поверх видео с камеры, но под салютом */
+  #dim,#tint{position:fixed;top:0;left:0;right:0;bottom:0;z-index:-1;pointer-events:none;opacity:0}
+  #dim{background:#000}
+  #tint{mix-blend-mode:screen}
+  #hint{position:fixed;left:0;right:0;bottom:36px;text-align:center;color:#fff;font-size:17px;line-height:1.5;
+        text-shadow:0 1px 4px #000;z-index:10;pointer-events:none;transition:opacity .4s}
+  #hint small{font-size:14px;opacity:.85}
 </style>
 </head>
 <body>
-<div id="hint">Наведи камеру на лист с QR-кодом</div>
-<div id="modes">
-  <button data-mode="fw" class="on">🎆 Салют</button>
-  <button data-mode="disco">🪩 Дискотека</button>
-</div>
-<a-scene mindar-image="imageTargetSrc: ./target.mind; uiScanning: no; filterMinCF: 0.0001; filterBeta: 0.001"
-         color-space="sRGB" renderer="colorManagement: true"
+<div id="dim"></div>
+<div id="tint"></div>
+<div id="hint"><span id="aim">Наведи камеру на лист</span><br><small id="snd">коснись экрана — будет звук</small></div>
+<a-scene mindar-image="imageTargetSrc: ./target.mind; uiScanning: no; maxTrack: 1"
+         color-space="sRGB" renderer="colorManagement: true" light="defaultLightsEnabled: false"
          vr-mode-ui="enabled: false" device-orientation-permission-ui="enabled: false">
   <a-camera position="0 0 0" look-controls="enabled: false"></a-camera>
   <a-entity id="target" mindar-image-target="targetIndex: 0">
-    <!-- чистый лист поверх метки: QR на экране не виден -->
-    <a-plane width="1.03" height="1.03" position="0 0 0.001" material="shader: flat; color: #f4f4f2"></a-plane>
-    <a-entity id="fw" fireworks></a-entity>
-    <a-entity id="disco" disco visible="false"></a-entity>
+    <a-entity paper-cover></a-entity>
+    <a-entity fireworks-show></a-entity>
   </a-entity>
 </a-scene>
 <script>
-  const t = document.getElementById('target'), h = document.getElementById('hint');
-  t.addEventListener('targetFound', () => { h.style.opacity = 0; });
-  t.addEventListener('targetLost',  () => { h.style.opacity = 1; });
-  document.querySelectorAll('#modes button').forEach(b => b.addEventListener('click', () => {
-    document.querySelectorAll('#modes button').forEach(x => x.classList.toggle('on', x === b));
-    document.getElementById('fw').object3D.visible = b.dataset.mode === 'fw';
-    document.getElementById('disco').object3D.visible = b.dataset.mode === 'disco';
-  }));
+  const t = document.getElementById('target'), aim = document.getElementById('aim'), snd = document.getElementById('snd');
+  const hint = document.getElementById('hint');
+  let sound = false;
+  const upd = found => { aim.style.display = found ? 'none' : ''; snd.style.display = sound ? 'none' : '';
+                         hint.style.opacity = found && sound ? 0 : 1; };
+  t.addEventListener('targetFound', () => upd(true));
+  t.addEventListener('targetLost', () => upd(false));
+  document.addEventListener('sfx-on', () => { sound = true; upd(t.object3D.visible); });
 </script>
 </body>
 </html>
