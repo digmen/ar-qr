@@ -28,9 +28,18 @@
                   animation-mixer="clip: Walk"></a-gltf-model>
   </a-entity>
 </a-scene>
+<div id="dbg" style="position:fixed;top:8px;left:8px;right:8px;color:#0f0;font:12px monospace;z-index:20;white-space:pre-wrap;text-shadow:0 0 3px #000"></div>
 <script>
+  const dbg = document.getElementById('dbg'); const log = s => { dbg.textContent += s + '\n'; };
+  log('v2 · https: ' + window.isSecureContext + ' · камера API: ' + !!(navigator.mediaDevices && navigator.mediaDevices.getUserMedia));
+  log(navigator.userAgent.replace(/^Mozilla\/5.0 /, '').slice(0, 120));
+  window.addEventListener('error', e => log('ошибка: ' + e.message));
+  const sc = document.querySelector('a-scene');
+  sc.addEventListener('arReady', () => log('AR готов — камера включена'));
+  sc.addEventListener('arError', e => log('AR ошибка: ' + JSON.stringify(e.detail)));
+  setTimeout(() => { const v = document.querySelector('video'); log('видео: ' + (v ? v.videoWidth + 'x' + v.videoHeight + ' paused=' + v.paused : 'нет')); }, 6000);
   const t = document.getElementById('target'), h = document.getElementById('hint');
-  t.addEventListener('targetFound', () => h.style.opacity = 0);
+  t.addEventListener('targetFound', () => { h.style.opacity = 0; log('лист найден'); });
   t.addEventListener('targetLost',  () => { h.style.opacity = 1; });
 </script>
 </body>
