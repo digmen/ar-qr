@@ -1,0 +1,37 @@
+<!doctype html>
+<html lang="ru">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>AR по QR</title>
+<script src="https://cdn.jsdelivr.net/npm/aframe@1.5.0/dist/aframe-v1.5.0.min.js"></script>
+<script src="https://cdn.jsdelivr.net/npm/mind-ar@1.2.5/dist/mindar-image-aframe.prod.js"></script>
+<script src="https://cdn.jsdelivr.net/npm/aframe-extras@7.2.0/dist/aframe-extras.min.js"></script>
+<style>
+  html,body{margin:0;height:100%;overflow:hidden;background:#000;font-family:-apple-system,system-ui,sans-serif}
+  #hint{position:fixed;left:0;right:0;bottom:24px;text-align:center;color:#fff;font-size:17px;
+        text-shadow:0 1px 4px #000;z-index:10;pointer-events:none;transition:opacity .3s}
+</style>
+</head>
+<body>
+<div id="hint">Наведи камеру на лист с QR-кодом</div>
+<a-scene mindar-image="imageTargetSrc: ./target.mind; uiScanning: no; filterMinCF: 0.0001; filterBeta: 0.001"
+         color-space="sRGB" renderer="colorManagement: true; physicallyCorrectLights: true"
+         vr-mode-ui="enabled: false" device-orientation-permission-ui="enabled: false">
+  <a-assets><a-asset-item id="fox" src="./fox.glb"></a-asset-item></a-assets>
+  <a-camera position="0 0 0" look-controls="enabled: false"></a-camera>
+  <a-light type="ambient" intensity="1.2"></a-light>
+  <a-light type="directional" position="0 1 1" intensity="1.5"></a-light>
+  <a-entity id="target" mindar-image-target="targetIndex: 0">
+    <!-- лиса стоит на листе: лист лежит в плоскости XY, «вверх от листа» = +Z -->
+    <a-gltf-model src="#fox" rotation="90 0 0" position="0 0 0" scale="0.005 0.005 0.005"
+                  animation-mixer="clip: Walk"></a-gltf-model>
+  </a-entity>
+</a-scene>
+<script>
+  const t = document.getElementById('target'), h = document.getElementById('hint');
+  t.addEventListener('targetFound', () => h.style.opacity = 0);
+  t.addEventListener('targetLost',  () => { h.style.opacity = 1; });
+</script>
+</body>
+</html>

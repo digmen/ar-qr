@@ -1,0 +1,5 @@
+.DS_Store
+
+# дописано repo.py
+.env
+node_modules/
